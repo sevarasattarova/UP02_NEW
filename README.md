@@ -14,8 +14,8 @@
 .
 ├── README.md                  — описание работы
 ├── db/
-│   └── schema.sql             — скрипт создания БД VelosipedDriveDb (SQL Server, 3НФ) с данными импорта
-├── images/                    — ресурсы: logo.png, app.ico, picture.png, Products/ (фото товаров, ≤ 300×200)
+│   └── schema.sql             — скрипт создания БД (SQL Server, 3НФ) с данными импорта
+├── images/                    — ресурсы: icon.png, app.ico, picture.png, Products/ (фото товаров, ≤ 300×200)
 ├── docs/                      — ER-диаграмма, блок-схема (ГОСТ 19.701-90), диаграмма прецедентов, тестовые сценарии, РКБД, отладка
 └── src/
     ├── VelosipedDrive.sln     — решение Visual Studio
