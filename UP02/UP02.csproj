@@ -276,6 +276,10 @@
     <None Include="db\user3.bak" />
     <None Include="docs\3БлокСхемаСаттарова.drawio.pdf" />
     <None Include="docs\3ДиаграммаБДСаттарова.pdf" />
+    <None Include="docs\3ДиаграммаПрецедентовСаттарова.drawio" />
+    <None Include="docs\3ДиаграммаПрецедентовСаттарова.drawio.pdf" />
+    <None Include="docs\3ОтладкаСаттарова.docx" />
+    <None Include="docs\3ОтладкаСаттарова.pdf" />
     <None Include="docs\3РКБДСаттарова.pdf" />
     <None Include="docs\3ТестовыеСценарииСаттарова.docx" />
     <None Include="docs\3ТестовыеСценарииСаттарова.pdf" />
