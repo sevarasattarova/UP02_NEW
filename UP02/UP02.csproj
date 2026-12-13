@@ -280,6 +280,7 @@
     <None Include="BicycleModel.edmx.diagram">
       <DependentUpon>BicycleModel.edmx</DependentUpon>
     </None>
+    <None Include="docs\6 ОтладкаСаттарова.docx" />
     <None Include="docs\6ДиаграммаПрецедентовСаттарова.drawio" />
     <None Include="docs\6ДиаграммаПрецедентовСаттарова.pdf" />
     <None Include="docs\6 РКБД Саттарова.pdf" />
