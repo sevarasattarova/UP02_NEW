@@ -23,6 +23,7 @@ namespace UP02
         public MainWindow()
         {
             InitializeComponent();
+            MainFrame.Navigate(new pages.LoginPage());
         }
     }
 }
