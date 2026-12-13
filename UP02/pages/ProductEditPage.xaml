@@ -6,8 +6,7 @@
       xmlns:local="clr-namespace:UP02.pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="Редактирование товаров">
-
+      Title="ProductEditPage">
     <ScrollViewer>
         <StackPanel Margin="20" Width="400">
             <TextBlock Text="Фото товара"/>

@@ -24,6 +24,7 @@ namespace UP02
         {
             InitializeComponent();
             MainFrame.Navigate(new pages.LoginPage());
+
         }
     }
 }

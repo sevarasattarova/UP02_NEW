@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using UP02.pages;
+using UP02;
 
 namespace UP02.pages
 {
@@ -26,11 +26,6 @@ namespace UP02.pages
             InitializeComponent();
         }
 
-        /// <summary>
-        /// Обрабатывает нажатие кнопки входа. Проверяет логин и пароль в базе данных.
-        /// </summary>
-        /// <param name="sender">Источник события.</param>
-        /// <param name="e">Данные события.</param>
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             var user = App.Context.User.FirstOrDefault(u => u.Login == LoginBox.Text && u.Password == PasswordBox.Password);
@@ -42,6 +37,7 @@ namespace UP02.pages
             {
                 MessageBox.Show("Неверный логин или пароль", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+
         }
 
         private void GuestButton_Click(object sender, RoutedEventArgs e)

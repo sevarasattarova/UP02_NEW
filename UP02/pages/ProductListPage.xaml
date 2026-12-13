@@ -6,7 +6,7 @@
       xmlns:local="clr-namespace:UP02.pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="Список товаров">
+      Title="ProductListPage">
 
     <Grid>
         <Grid.RowDefinitions>
