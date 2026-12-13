@@ -13,5 +13,6 @@ namespace UP02
     /// </summary>
     public partial class App : Application
     {
+        public static DemoBicycleEntities2 Context = new DemoBicycleEntities2();
     }
 }

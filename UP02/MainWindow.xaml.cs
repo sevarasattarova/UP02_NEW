@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
+
 namespace UP02
 {
     /// <summary>
@@ -23,6 +24,8 @@ namespace UP02
         public MainWindow()
         {
             InitializeComponent();
+            MainFrame.Navigate(new pages.LoginPage());
+
         }
     }
 }
