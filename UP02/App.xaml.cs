@@ -13,5 +13,7 @@ namespace UP02
     /// </summary>
     public partial class App : Application
     {
+        public static DemoMaterialEntities Context = new DemoMaterialEntities();
+
     }
 }
