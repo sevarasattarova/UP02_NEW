@@ -288,7 +288,7 @@
     <None Include="docs\6БлокСхемаСаттарова.pdf" />
     <None Include="docs\6ТестовыеСценарииСаттарова.docx" />
     <None Include="docs\6ТестовыеСценарииСаттарова.pdf" />
-    <None Include="docs\user6.bak" />
+    <None Include="db\user6.bak" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
