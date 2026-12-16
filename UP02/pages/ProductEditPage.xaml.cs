@@ -186,6 +186,24 @@ namespace UP02.pages
                 MessageBox.Show("Заполните обязательные поля (Наименование, Категория)", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
+
+            // Проверка на null для всех ComboBox перед приведением к int
+            if (CategoryCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите категорию", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (ManufacturerCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите производителя", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (SupplierCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите поставщика", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             if (!decimal.TryParse(PriceBox.Text, out decimal price) || price < 0)
             {
                 MessageBox.Show("Некорректная цена. Значение должно быть неотрицательным числом", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
