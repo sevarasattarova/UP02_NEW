@@ -1,4 +1,4 @@
-﻿using UP02; 
+﻿using UP02;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -43,6 +43,9 @@ namespace UP02.pages
             ManufacturerCombo.ItemsSource = App.Context.Manufacturer.ToList();
             SupplierCombo.ItemsSource = App.Context.Supplier.ToList();
 
+            // Сбрасываем путь к новой картинке при каждом открытии
+            _newImagePath = null;
+
             if (product != null)
             {
                 _product = product;
@@ -56,27 +59,69 @@ namespace UP02.pages
                 StockBox.Text = _product.InStock.ToString();
                 DiscountBox.Text = _product.Discount.ToString();
 
-                if (!string.IsNullOrEmpty(_product.Image))
-                {
-                    // Используем полный pack URI без имени сборки.
-                    // Это заставит WPF искать ресурс в текущей сборке.
-                    string packUri = $"pack://application:,,,/images/{_product.Image}";
-
-                    BitmapImage bitmap = new BitmapImage();
-                    bitmap.BeginInit();
-                    bitmap.UriSource = new Uri(packUri, UriKind.Absolute);
-                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                    bitmap.EndInit();
-                    ProductImage.Source = bitmap;
-                }
-                else
-                {
-                    ProductImage.Source = null;
-                }
+                LoadProductImage(_product.Image);
             }
             else
             {
                 _product = new Product();
+                ProductImage.Source = null;
+            }
+        }
+
+        /// <summary>
+        /// Загружает картинку товара: сначала с диска, потом из ресурсов, потом заглушку.
+        /// </summary>
+        private void LoadProductImage(string imageName)
+        {
+            if (string.IsNullOrWhiteSpace(imageName))
+            {
+                ProductImage.Source = null;
+                return;
+            }
+
+            // 1. Пробуем найти файл на диске в папке images
+            string localPath = Path.Combine(Environment.CurrentDirectory, "images", imageName);
+            if (File.Exists(localPath))
+            {
+                try
+                {
+                    BitmapImage bitmap = new BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(localPath, UriKind.Absolute);
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.EndInit();
+                    ProductImage.Source = bitmap;
+                    return;
+                }
+                catch { /* пробуем дальше */ }
+            }
+
+            // 2. Пробуем найти встроенный ресурс
+            string resourcePath = $"pack://application:,,,/images/{imageName}";
+            try
+            {
+                BitmapImage bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(resourcePath, UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                ProductImage.Source = bitmap;
+                return;
+            }
+            catch { /* ресурс не найден */ }
+
+            // 3. Заглушка (если есть в ресурсах)
+            try
+            {
+                BitmapImage placeholder = new BitmapImage();
+                placeholder.BeginInit();
+                placeholder.UriSource = new Uri("pack://application:,,,/images/picture.png", UriKind.Absolute);
+                placeholder.CacheOption = BitmapCacheOption.OnLoad;
+                placeholder.EndInit();
+                ProductImage.Source = placeholder;
+            }
+            catch
+            {
                 ProductImage.Source = null;
             }
         }
@@ -129,12 +174,8 @@ namespace UP02.pages
                     File.Copy(dialog.FileName, destPath, true);
                 }
 
-                BitmapImage displayImg = new BitmapImage();
-                displayImg.BeginInit();
-                displayImg.UriSource = new Uri(destPath);
-                displayImg.CacheOption = BitmapCacheOption.OnLoad;
-                displayImg.EndInit();
-                ProductImage.Source = displayImg;
+                // Отображаем новую картинку сразу (через тот же метод)
+                LoadProductImage(_newImagePath);
             }
         }
 
@@ -173,23 +214,29 @@ namespace UP02.pages
 
             if (_product.Id == 0)
             {
+                // Новый товар
                 _product.Id = App.Context.Product.Any() ? App.Context.Product.Max(p => p.Id) + 1 : 1;
                 _product.Article = "ART" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper();
                 _product.IsDeleted = false;
-
                 _product.Image = _newImagePath;
                 App.Context.Product.Add(_product);
             }
-            else if (_newImagePath != _product.Image && !string.IsNullOrWhiteSpace(_product.Image))
+            else
             {
-                string oldPath = Path.Combine(Environment.CurrentDirectory, "images", _product.Image);
-                if (File.Exists(oldPath))
+                // Существующий товар: меняем картинку только если пользователь выбрал новую
+                if (!string.IsNullOrWhiteSpace(_newImagePath) && _newImagePath != _product.Image)
                 {
-                    try { File.Delete(oldPath); } catch { }
-                }
+                    // Удаляем старую картинку с диска
+                    if (!string.IsNullOrWhiteSpace(_product.Image))
+                    {
+                        string oldPath = Path.Combine(Environment.CurrentDirectory, "images", _product.Image);
+                        if (File.Exists(oldPath))
+                        {
+                            try { File.Delete(oldPath); } catch { }
+                        }
+                    }
 
-                if (!string.IsNullOrWhiteSpace(_newImagePath))
-                {
+                    // Переименовываем новую картинку (чтобы избежать конфликтов имён)
                     string ext = Path.GetExtension(_newImagePath);
                     string newFileName = _product.Id.ToString() + "_" + Guid.NewGuid().ToString().Substring(0, 4) + ext;
                     string tempPath = Path.Combine(Environment.CurrentDirectory, "images", _newImagePath);
@@ -200,10 +247,10 @@ namespace UP02.pages
                         if (File.Exists(newPath)) File.Delete(newPath);
                         File.Move(tempPath, newPath);
                     }
-                    _newImagePath = newFileName;
-                }
 
-                _product.Image = _newImagePath;
+                    _product.Image = newFileName;
+                }
+                // Если _newImagePath пуст — картинка не менялась, _product.Image остаётся прежним
             }
 
             App.Context.SaveChanges();
