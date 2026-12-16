@@ -217,6 +217,7 @@ namespace UP02.pages
                     }
                 }
 
+
                 _product.IsDeleted = true;
                 App.Context.SaveChanges();
                 NavigationService.GoBack();
