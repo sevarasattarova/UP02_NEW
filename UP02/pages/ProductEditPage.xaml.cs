@@ -78,13 +78,12 @@ namespace UP02.pages
                 originalImg.EndInit();
 
                 _newImagePath = Guid.NewGuid().ToString() + Path.GetExtension(dialog.FileName);
-                string destPath = Path.Combine(Environment.CurrentDirectory, "images", _newImagePath);
-
-                string directoryPath = Path.GetDirectoryName(destPath);
-                if (!Directory.Exists(directoryPath))
+                string imagesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images");
+                if (!Directory.Exists(imagesDir))
                 {
-                    Directory.CreateDirectory(directoryPath);
+                    Directory.CreateDirectory(imagesDir);
                 }
+                string destPath = Path.Combine(imagesDir, _newImagePath);
 
                 if (originalImg.PixelWidth > 300 || originalImg.PixelHeight > 200)
                 {
@@ -144,6 +143,23 @@ namespace UP02.pages
                 return;
             }
 
+            // Защита от NullReferenceException
+            if (CategoryCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите категорию", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (ManufacturerCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите производителя", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            if (SupplierCombo.SelectedValue == null)
+            {
+                MessageBox.Show("Выберите поставщика", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
             _product.Name = NameBox.Text;
             _product.Description = DescriptionBox.Text;
             _product.CategoryId = (int)CategoryCombo.SelectedValue;
@@ -161,14 +177,24 @@ namespace UP02.pages
                 _product.Image = _newImagePath;
                 App.Context.Product.Add(_product);
             }
-            else if (_newImagePath != _product.Image && !string.IsNullOrWhiteSpace(_product.Image))
+            else
             {
-                string oldPath = Path.Combine(Environment.CurrentDirectory, "images", _product.Image);
-                if (File.Exists(oldPath))
+                // Если пользователь выбрал новое фото
+                if (!string.IsNullOrWhiteSpace(_newImagePath) && _newImagePath != _product.Image)
                 {
-                    try { File.Delete(oldPath); } catch { }
+                    // Удаляем старое, если было
+                    if (!string.IsNullOrWhiteSpace(_product.Image))
+                    {
+                        string imagesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images");
+                        string oldPath = Path.Combine(imagesDir, _product.Image);
+                        if (File.Exists(oldPath))
+                        {
+                            try { File.Delete(oldPath); } catch { }
+                        }
+                    }
+                    _product.Image = _newImagePath;
                 }
-                _product.Image = _newImagePath;
+                // Если _newImagePath пуст или совпадает — оставляем старое
             }
 
             App.Context.SaveChanges();
@@ -181,6 +207,16 @@ namespace UP02.pages
 
             if (MessageBox.Show("Вы уверены, что хотите удалить товар?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
+                if (!string.IsNullOrWhiteSpace(_product.Image))
+                {
+                    string imagesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images");
+                    string path = Path.Combine(imagesDir, _product.Image);
+                    if (File.Exists(path))
+                    {
+                        try { File.Delete(path); } catch { }
+                    }
+                }
+
                 _product.IsDeleted = true;
                 App.Context.SaveChanges();
                 NavigationService.GoBack();
