@@ -47,12 +47,13 @@ public partial class Product
         }
     }
 
-    public decimal FinalPrice
-    {
-        get
+        public decimal FinalPrice
         {
-            return Price - (Price * Discount / 100m);
+            get
+            {
+                decimal safeDiscount = Math.Max(0, Math.Min(100, Discount));
+                return Price - (Price * safeDiscount / 100m);
+            }
         }
     }
-}
 }
