@@ -51,7 +51,8 @@ namespace UP02
         {
             get
             {
-                return Price - (Price * Discount / 100m);
+                decimal safeDiscount = Math.Max(0, Math.Min(100, Discount));
+                return Price - (Price * safeDiscount / 100m);
             }
         }
     }

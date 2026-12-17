@@ -129,6 +129,7 @@ namespace UP02.pages
         /// <param name="e">Данные события.</param>
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
+
             if (string.IsNullOrWhiteSpace(NameBox.Text) || CategoryCombo.SelectedItem == null)
             {
                 MessageBox.Show("Заполните обязательные поля (Наименование, Категория)", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -144,9 +145,9 @@ namespace UP02.pages
                 MessageBox.Show("Некорректное количество. Значение должно быть неотрицательным целым числом", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
-            if (!int.TryParse(DiscountBox.Text, out int discount) || discount < 0)
+            if (!int.TryParse(DiscountBox.Text, out int discount) || discount < 0 || discount > 100)
             {
-                MessageBox.Show("Некорректная скидка. Значение должно быть неотрицательным целым числом", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Некорректная скидка. Значение должно быть целым числом от 0 до 100", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
